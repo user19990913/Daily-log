@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>내 일기 블로그</title>
+
+  <style>
+    :root{
+      --bg:#f7f9fc;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#2563eb;
+      --danger:#ef4444;
+      --shadow: 0 6px 18px rgba(18, 38, 63, 0.08);
+      --radius:12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing: border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #eef5ff 0%, var(--bg) 100%);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    .container{
+      width:100%;
+      max-width:980px;
+      min-height:600px;
+      background:transparent;
+    }
+
+    header.app-header{
+      margin-bottom:18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:44px;height:44px;
+      border-radius:10px;
+      background:linear-gradient(135deg,#60a5fa,#3b82f6);
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-weight:700;font-size:18px;box-shadow:var(--shadow);
+    }
+    h1{margin:0;font-size:18px}
+    p.subtitle{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .search{
+      position:relative;
+    }
+    .search input{
+      height:40px;padding:8px 12px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);
+      background:var(--card);min-width:220px;outline:none;
+      box-shadow:0 1px 0 rgba(0,0,0,0.02) inset;
+    }
+    .btn{
+      height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;
+      cursor:pointer;font-weight:600;box-shadow:var(--shadow);
+    }
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(37,99,235,0.12)}
+    .btn.danger{background:var(--danger);}
+
+    main.grid{
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    /* Left: form / filters */
+    .panel{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:var(--shadow);
+    }
+
+    label{display:block;margin:8px 0 6px;font-size:13px;color:var(--muted)}
+    input[type="text"], textarea, select{
+      width:100%;
+      padding:10px 12px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);
+      background:transparent;font-size:14px;outline:none;
+      resize:vertical;
+      box-shadow:0 1px 0 rgba(0,0,0,0.02) inset;
+    }
+    textarea{min-height:120px;max-height:300px}
+
+    .row{display:flex;gap:8px}
+    .row .half{flex:1}
+
+    .meta{
+      display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;
+    }
+    .charcount{color:var(--muted);font-size:13px}
+
+    /* Right: entries list */
+    .entries{
+      display:flex;flex-direction:column;gap:12px;
+    }
+
+    .entry{
+      background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(11,20,40,0.04);
+      border:1px solid rgba(15,23,42,0.03);
+    }
+    .entry .head{
+      display:flex;justify-content:space-between;gap:8px;align-items:flex-start;
+    }
+    .entry h3{margin:0;font-size:15px}
+    .entry .meta-row{color:var(--muted);font-size:12px;margin-top:6px}
+    .entry p.content{margin:10px 0 0;white-space:pre-wrap;color:#0b1226;line-height:1.45}
+    .entry .actions{display:flex;gap:8px;margin-top:10px}
+    .small{font-size:12px;padding:6px 10px;border-radius:8px;border:0;cursor:pointer}
+    .small.edit{background:#f0f9ff;color:var(--accent);border:1px solid rgba(37,99,235,0.08)}
+    .small.del{background:#fff6f6;color:var(--danger);border:1px solid rgba(239,68,68,0.06)}
+
+    .empty{
+      text-align:center;color:var(--muted);padding:28px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);
+      border:1px dashed rgba(15,23,42,0.04);
+    }
+
+    footer.note{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* responsive */
+    @media (max-width:900px){
+      main.grid{grid-template-columns:1fr; }
+      .search input{min-width:120px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo">DD</div>
+        <div>
+          <h1>내 일기 블로그</h1>
+          <p class="subtitle">매일의 생각을 기록해보세요 — 로컬에 저장됩니다.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <input id="searchInput" type="text" placeholder="검색: 제목이나 내용으로 검색 (Enter)" aria-label="검색">
+        </div>
+        <button id="clearAllBtn" class="btn ghost" title="모든 일기 삭제">모두 삭제</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- 작성 폼 -->
+      <aside class="panel" aria-labelledby="formTitle">
+        <div id="formTitle" style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>새 일기 작성</strong>
+          <small style="color:var(--muted);font-size:12px" id="localTime"></small>
+        </div>
+
+        <label for="title">제목</label>
+        <input id="title" type="text" placeholder="오늘의 제목을 입력하세요">
+
+        <label for="mood">기분</label>
+        <select id="mood">
+          <option value="">선택 (활기참 / 평온 / 피곤 / 슬픔 / 즐거움)</option>
+          <option>활기참</option>
+          <option>평온</option>
+          <option>피곤</option>
+          <option>슬픔</option>
+          <option>즐거움</option>
+        </select>
+
+        <label for="content">내용</label>
+        <textarea id="content" placeholder="오늘 하루 어땠나요?"></textarea>
+
+        <div class="meta">
+          <div class="charcount"><span id="charCount">0</span>자</div>
+          <div style="display:flex;gap:8px">
+            <button id="saveBtn" class="btn">저장</button>
+            <button id="resetBtn" class="btn ghost">초기화</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted);font-size:13px">
+          <strong>사용 팁:</strong> 제목 또는 내용을 입력하고 <em>저장</em>을 누르면 로컬(브라우저)에 저장됩니다. 수정할 때는 항목의 '수정'을 누르세요.
+        </div>
+      </aside>
+
+      <!-- 일기 목록 -->
+      <section>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>일기 목록</strong>
+            <div style="color:var(--muted);font-size:13px" id="countLabel">0개</div>
+          </div>
+
+          <div id="entries" class="entries"></div>
+
+          <div id="empty" class="empty" style="display:none">
+            아직 작성된 일기가 없습니다. 왼쪽에서 새 일기를 작성해 보세요.
+          </div>
+        </div>
+
+        <footer class="note">데이터는 이 브라우저의 로컬 스토리지에 저장됩니다. 다른 기기와 동기화되지 않습니다.</footer>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // === 간단한 일기 앱 스크립트 ===
+    (function(){
+      const KEY = 'diaryEntries_v1';
+      const titleEl = document.getElementById('title');
+      const contentEl = document.getElementById('content');
+      const moodEl = document.getElementById('mood');
+      const saveBtn = document.getElementById('saveBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const entriesEl = document.getElementById('entries');
+      const emptyEl = document.getElementById('empty');
+      const countLabel = document.getElementById('countLabel');
+      const charCount = document.getElementById('charCount');
+      const searchInput = document.getElementById('searchInput');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const localTime = document.getElementById('localTime');
+
+      let editingId = null;
+      let entries = [];
+
+      // 유틸: load/save
+      function loadEntries(){
+        try{
+          const raw = localStorage.getItem(KEY);
+          entries = raw ? JSON.parse(raw) : [];
+        }catch(e){
+          console.error('loadEntries error', e);
+          entries = [];
+        }
+      }
+
+      function saveEntriesToStorage(){
+        localStorage.setItem(KEY, JSON.stringify(entries));
+      }
+
+      // 렌더
+      function renderEntries(filter=''){
+        entriesEl.innerHTML = '';
+        const filtered = entries
+          .slice()
+          .sort((a,b)=> b.createdAt - a.createdAt)
+          .filter(e => {
+            const q = filter.trim().toLowerCase();
+            if(!q) return true;
+            return (e.title && e.title.toLowerCase().includes(q)) ||
+                   (e.content && e.content.toLowerCase().includes(q)) ||
+                   (e.mood && e.mood.toLowerCase().includes(q));
+          });
+
+        if(filtered.length === 0){
+          emptyEl.style.display = 'block';
+        } else {
+          emptyEl.style.display = 'none';
+        }
+
+        filtered.forEach(e => {
+          const div = document.createElement('article');
+          div.className = 'entry';
+          const date = new Date(e.createdAt);
+          const dateStr = date.toLocaleString();
+
+          div.innerHTML = `
+            <div class="head">
+              <div>
+                <h3>${escapeHtml(e.title || '(제목 없음)')}</h3>
+                <div class="meta-row">${dateStr} · ${escapeHtml(e.mood || '기분 없음')}</div>
+              </div>
+              <div style="text-align:right;color:var(--muted);font-size:12px">
+                <div>id: ${e.id}</div>
+              </div>
+            </div>
+
+            <p class="content">${escapeHtml(e.content || '')}</p>
+            <div class="actions">
+              <button class="small edit" data-id="${e.id}">수정</button>
+              <button class="small del" data-id="${e.id}">삭제</button>
+            </div>
+          `;
+          entriesEl.appendChild(div);
+        });
+
+        // 이벤트 바인딩
+        entriesEl.querySelectorAll('.small.edit').forEach(btn=>{
+          btn.addEventListener('click', ()=> editEntry(btn.dataset.id));
+        });
+        entriesEl.querySelectorAll('.small.del').forEach(btn=>{
+          btn.addEventListener('click', ()=> deleteEntry(btn.dataset.id));
+        });
+
+        countLabel.textContent = `${filtered.length}개`;
+      }
+
+      // 추가/수정/삭제
+      function addOrUpdateEntry(){
+        const title = titleEl.value.trim();
+        const content = contentEl.value.trim();
+        const mood = moodEl.value;
+
+        if(!content && !title){
+          alert('제목 또는 내용을 입력해주세요.');
+          return;
+        }
+
+        if(editingId){
+          const idx = entries.findIndex(x => String(x.id) === String(editingId));
+          if(idx >= 0){
+            entries[idx].title = title;
+            entries[idx].content = content;
+            entries[idx].mood = mood;
+            entries[idx].updatedAt = Date.now();
+            saveEntriesToStorage();
+            editingId = null;
+            saveBtn.textContent = '저장';
+            resetForm();
+            renderEntries(searchInput.value);
+            return;
+          }
+        }
+
+        const item = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+          title, content, mood,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        entries.push(item);
+        saveEntriesToStorage();
+        resetForm();
+        renderEntries(searchInput.value);
+      }
+
+      function editEntry(id){
+        const item = entries.find(x => String(x.id) === String(id));
+        if(!item) return;
+        editingId = item.id;
+        titleEl.value = item.title || '';
+        contentEl.value = item.content || '';
+        moodEl.value = item.mood || '';
+        saveBtn.textContent = '수정 완료';
+        contentEl.focus();
+        updateCharCount();
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+
+      function deleteEntry(id){
+        if(!confirm('이 일기를 삭제하시겠어요?')) return;
+        entries = entries.filter(x => String(x.id) !== String(id));
+        saveEntriesToStorage();
+        renderEntries(searchInput.value);
+      }
+
+      // 초기화 폼
+      function resetForm(){
+        titleEl.value = '';
+        contentEl.value = '';
+        moodEl.value = '';
+        editingId = null;
+        saveBtn.textContent = '저장';
+        updateCharCount();
+      }
+
+      // 기타 유틸
+      function escapeHtml(s){
+        if(!s) return '';
+        return s.replaceAll('&','&amp;')
+                .replaceAll('<','&lt;')
+                .replaceAll('>','&gt;')
+                .replaceAll('"','&quot;')
+                .replaceAll("'",'&#39;')
+                .replaceAll(/\n/g, '<br>');
+      }
+
+      function updateCharCount(){
+        charCount.textContent = (contentEl.value || '').length;
+      }
+
+      // 버튼 바인딩
+      saveBtn.addEventListener('click', addOrUpdateEntry);
+      resetBtn.addEventListener('click', ()=>{
+        if(editingId && !confirm('편집 중인 내용이 초기화됩니다. 계속할까요?')) return;
+        resetForm();
+      });
+
+      contentEl.addEventListener('input', updateCharCount);
+      titleEl.addEventListener('keydown', (e)=> { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addOrUpdateEntry(); });
+
+      searchInput.addEventListener('keyup', (e)=>{
+        if(e.key === 'Enter'){
+          renderEntries(searchInput.value);
+        } else {
+          // 라이브 필터 (짧은 입력일때)
+          renderEntries(searchInput.value);
+        }
+      });
+
+      clearAllBtn.addEventListener('click', ()=>{
+        if(!confirm('모든 일기를 완전히 삭제합니다. 계속하시겠어요?')) return;
+        entries = [];
+        saveEntriesToStorage();
+        renderEntries();
+      });
+
+      // 시간 표시 (현지 시간)
+      function refreshLocalTime(){
+        const now = new Date();
+        localTime.textContent = now.toLocaleString();
+      }
+      setInterval(refreshLocalTime, 1000);
+      refreshLocalTime();
+
+      // 초기 로드
+      loadEntries();
+      renderEntries();
+
+      // 간단한 키보드 단축키
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'n' && (e.ctrlKey || e.metaKey)){
+          e.preventDefault();
+          titleEl.focus();
+        }
+        if(e.key === '/' && !e.metaKey && !e.ctrlKey){
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // 안전하게 유지: storage가 JSON 파싱 에러로 꼬였을 때 초기화
+      window.addEventListener('error', (err)=>{
+        console.warn('Global error captured', err);
+      });
+
+    })();
+  </script>
+</body>
+</html>
